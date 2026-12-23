@@ -125,57 +125,51 @@
       <div class="min-w-0 space-y-4 sm:space-y-5">
 
         <!-- 0. Sales + Inventory Summary KPI Bar -->
-        <section class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-2.5 sm:gap-3">
-            <button onclick="openSalesModal()" class="bg-gradient-to-br from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-2xl px-3.5 py-3 flex items-center justify-between text-left transition-colors shadow-sm text-white">
-                <div class="min-w-0">
-                    <p class="text-[10px] sm:text-[11px] font-bold text-emerald-100 uppercase tracking-wider">Today's Sales</p>
-                    <p id="kpi-today-sales" class="text-lg sm:text-xl font-black tabular-nums truncate mt-0.5">₱0.00</p>
-                    <p id="kpi-today-count" class="text-[10px] font-semibold text-emerald-100 mt-0.5 truncate">0 sales</p>
-                </div>
-                <span class="text-xl sm:text-2xl">🧾</span>
+        <section class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+            <button onclick="openSalesModal()" class="group relative rounded-2xl px-3.5 py-3 text-left transition-all shadow-xs hover:shadow-md active:scale-[0.99] bg-gradient-to-br from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white">
+                <span class="absolute top-2.5 right-3 text-lg sm:text-xl">🧾</span>
+                <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pr-7 text-emerald-100">Today's Sales</p>
+                <p id="kpi-today-sales" class="text-xl font-black tabular-nums whitespace-nowrap mt-0.5">₱0.00</p>
+                <p id="kpi-today-count" class="text-[10px] font-semibold text-emerald-100 mt-0.5">0 sales</p>
+                <p class="mt-1 text-[10px] font-bold text-white/80">Sales report <span class="inline-block transition-transform group-hover:translate-x-0.5">&rsaquo;</span></p>
             </button>
-            <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-3 flex items-center justify-between shadow-xs">
-                <div>
-                    <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Items</p>
-                    <p id="kpi-total-products" class="text-lg sm:text-xl font-black text-slate-900 tabular-nums mt-0.5">0</p>
-                    <p class="text-[10px] font-semibold text-slate-400 mt-0.5"><span id="kpi-total-units">0</span> units</p>
-                </div>
-                <span class="text-xl sm:text-2xl opacity-80">📦</span>
-            </div>
-            <button onclick="selectCategory('Low / Out of Stock')" class="bg-amber-50/70 hover:bg-amber-50 rounded-2xl border border-amber-200 px-3.5 py-3 flex items-center justify-between text-left transition-colors shadow-xs">
-                <div>
-                    <p class="text-[10px] sm:text-[11px] font-bold text-amber-700 uppercase tracking-wider">Low / Out</p>
-                    <p class="text-lg sm:text-xl font-black text-amber-800 tabular-nums mt-0.5">
-                        <span id="kpi-low-stock">0</span><span class="text-slate-400 font-bold text-sm mx-0.5">/</span><span id="kpi-out-stock" class="text-red-700">0</span>
-                    </p>
-                    <p class="text-[10px] font-semibold text-amber-700/80 mt-0.5">Tap to filter</p>
-                </div>
-                <span class="text-xl sm:text-2xl">⚠️</span>
+            <button onclick="openInsight('items')" class="group relative rounded-2xl px-3.5 py-3 text-left transition-all shadow-xs hover:shadow-md active:scale-[0.99] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300">
+                <span class="absolute top-2.5 right-3 text-lg sm:text-xl">📦</span>
+                <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pr-7 text-slate-400">Total Items</p>
+                <p id="kpi-total-products" class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap mt-0.5">0</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-0.5"><span id="kpi-total-units">0</span> units in stock</p>
+                <p class="mt-1 text-[10px] font-bold text-slate-400 group-hover:text-slate-700">All products <span class="inline-block transition-transform group-hover:translate-x-0.5">&rsaquo;</span></p>
             </button>
-            <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-3 flex items-center justify-between shadow-xs">
-                <div class="min-w-0">
-                    <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Stock Value</p>
-                    <p id="kpi-stock-value" class="text-lg sm:text-xl font-black text-slate-900 tabular-nums truncate mt-0.5">₱0.00</p>
-                    <p class="text-[10px] font-semibold text-slate-400 mt-0.5">Selling &times; Stock</p>
-                </div>
-                <span class="text-xl sm:text-2xl opacity-80">🏷️</span>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-3 flex items-center justify-between shadow-xs">
-                <div class="min-w-0">
-                    <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Capital Invested</p>
-                    <p id="kpi-capital-invested" class="text-lg sm:text-xl font-black text-sky-700 tabular-nums truncate mt-0.5">₱0.00</p>
-                    <p class="text-[10px] font-semibold text-slate-400 mt-0.5">Puhunan &times; Stock</p>
-                </div>
-                <span class="text-xl sm:text-2xl opacity-80">💼</span>
-            </div>
-            <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 px-3.5 py-3 flex items-center justify-between shadow-xs">
-                <div class="min-w-0">
-                    <p class="text-[10px] sm:text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Potential Profit</p>
-                    <p id="kpi-potential-profit" class="text-lg sm:text-xl font-black text-emerald-800 tabular-nums truncate mt-0.5">₱0.00</p>
-                    <p id="kpi-overall-margin" class="text-[10px] font-bold text-emerald-700/80 mt-0.5">0.0% margin</p>
-                </div>
-                <span class="text-xl sm:text-2xl">📈</span>
-            </div>
+            <button onclick="openInsight('lowstock')" class="group relative rounded-2xl px-3.5 py-3 text-left transition-all shadow-xs hover:shadow-md active:scale-[0.99] bg-amber-50/70 hover:bg-amber-50 border border-amber-200 hover:border-amber-300">
+                <span class="absolute top-2.5 right-3 text-lg sm:text-xl">⚠️</span>
+                <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pr-7 text-amber-700">Low / Out</p>
+                <p class="text-xl font-black text-amber-800 tabular-nums whitespace-nowrap mt-0.5">
+                    <span id="kpi-low-stock">0</span><span class="text-slate-400 font-bold text-sm mx-0.5">/</span><span id="kpi-out-stock" class="text-red-700">0</span>
+                </p>
+                <p class="text-[10px] font-semibold text-amber-700/80 mt-0.5">low / out of stock</p>
+                <p class="mt-1 text-[10px] font-bold text-amber-700/80 group-hover:text-amber-900">Restock list <span class="inline-block transition-transform group-hover:translate-x-0.5">&rsaquo;</span></p>
+            </button>
+            <button onclick="openInsight('value')" class="group relative rounded-2xl px-3.5 py-3 text-left transition-all shadow-xs hover:shadow-md active:scale-[0.99] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300">
+                <span class="absolute top-2.5 right-3 text-lg sm:text-xl">🏷️</span>
+                <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pr-7 text-slate-400">Stock Value</p>
+                <p id="kpi-stock-value" class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap mt-0.5">₱0.00</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-0.5">Selling price &times; stock</p>
+                <p class="mt-1 text-[10px] font-bold text-slate-400 group-hover:text-slate-700">By category <span class="inline-block transition-transform group-hover:translate-x-0.5">&rsaquo;</span></p>
+            </button>
+            <button onclick="openInsight('capital')" class="group relative rounded-2xl px-3.5 py-3 text-left transition-all shadow-xs hover:shadow-md active:scale-[0.99] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300">
+                <span class="absolute top-2.5 right-3 text-lg sm:text-xl">💼</span>
+                <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pr-7 text-slate-400">Capital Invested</p>
+                <p id="kpi-capital-invested" class="text-xl font-black text-sky-700 tabular-nums whitespace-nowrap mt-0.5">₱0.00</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-0.5">Puhunan &times; stock</p>
+                <p class="mt-1 text-[10px] font-bold text-slate-400 group-hover:text-slate-700">Where it's tied up <span class="inline-block transition-transform group-hover:translate-x-0.5">&rsaquo;</span></p>
+            </button>
+            <button onclick="openInsight('profit')" class="group relative rounded-2xl px-3.5 py-3 text-left transition-all shadow-xs hover:shadow-md active:scale-[0.99] bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200 hover:border-emerald-300">
+                <span class="absolute top-2.5 right-3 text-lg sm:text-xl">📈</span>
+                <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pr-7 text-emerald-700">Potential Profit</p>
+                <p id="kpi-potential-profit" class="text-xl font-black text-emerald-800 tabular-nums whitespace-nowrap mt-0.5">₱0.00</p>
+                <p id="kpi-overall-margin" class="text-[10px] font-bold text-emerald-700/80 mt-0.5">0.0% margin</p>
+                <p class="mt-1 text-[10px] font-bold text-emerald-700/80 group-hover:text-emerald-900">Best & worst margins <span class="inline-block transition-transform group-hover:translate-x-0.5">&rsaquo;</span></p>
+            </button>
         </section>
 
         <!-- 1. Prominent Search / Barcode Scanner Bar -->
@@ -816,6 +810,30 @@
         </div>
     </div>
 
+    <!-- ===================================================== -->
+    <!-- MODAL 10: INVENTORY DETAILS (opened from the tiles)   -->
+    <!-- ===================================================== -->
+    <div id="insight-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if (event.target === this) closeInsight()">
+        <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden animate-pop max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="insight-title" class="text-lg font-extrabold text-slate-900">Inventory</h3>
+                    <p id="insight-subtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <button onclick="closeInsight()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center gap-2 shrink-0">
+                <div id="insight-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+                <input type="text" id="insight-search" oninput="renderInsight()" placeholder="Search products…"
+                    class="hidden flex-1 min-w-[150px] h-8 px-3 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none text-xs font-semibold">
+                <div id="insight-actions" class="flex items-center gap-1.5 ml-auto"></div>
+            </div>
+            <div id="insight-body" class="flex-1 overflow-y-auto"></div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-24 md:bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1163,6 +1181,9 @@
             if (!document.getElementById('drawer-modal').classList.contains('hidden')) {
                 renderDrawer();
             }
+            if (!document.getElementById('insight-modal').classList.contains('hidden')) {
+                renderInsight();
+            }
             if (!document.getElementById('manage-modal').classList.contains('hidden')) {
                 renderManageList();
             }
@@ -1203,11 +1224,11 @@
         ========================================================= */
         function renderKPIs() {
             const totalProducts = items.length;
-            const totalUnits = items.reduce((sum, i) => sum + (Number(i.stock) || 0), 0);
+            const totalUnits = items.reduce((sum, i) => sum + Math.max(0, Number(i.stock) || 0), 0);
             const lowStockCount = items.filter(i => getStockStatus(i) === 'low').length;
             const outStockCount = items.filter(i => getStockStatus(i) === 'out').length;
-            const totalValue = items.reduce((sum, i) => sum + ((Number(i.stock) || 0) * (Number(i.price) || 0)), 0);
-            const totalCapital = items.reduce((sum, i) => sum + ((Number(i.stock) || 0) * (Number(i.capitalPrice) || 0)), 0);
+            const totalValue = items.reduce((sum, i) => sum + itemValue(i), 0);
+            const totalCapital = items.reduce((sum, i) => sum + itemCapital(i), 0);
             const potentialProfit = totalValue - totalCapital;
             const overallMargin = totalValue > 0 ? (potentialProfit / totalValue) * 100 : 0;
 
@@ -4419,6 +4440,350 @@ function createRes(data, cb) {
         setInterval(() => {
             if (Date.now() - lastPullAt >= AUTO_REFRESH_MS) refreshFromSheet(false);
         }, 15000);
+
+        /* =========================================================
+        21. INVENTORY DETAILS — what's behind each summary tile
+        ========================================================= */
+        let insightView = 'items';
+        let insightCategory = '';
+
+        function itemValue(i) { return Math.max(0, Number(i.stock) || 0) * (Number(i.price) || 0); }
+        function itemCapital(i) { return Math.max(0, Number(i.stock) || 0) * (Number(i.capitalPrice) || 0); }
+        function itemProfit(i) { return itemValue(i) - itemCapital(i); }
+        function itemMargin(i) { const p = Number(i.price) || 0; return p > 0 ? ((p - (Number(i.capitalPrice) || 0)) / p) * 100 : 0; }
+
+        const INSIGHT_TABS = {
+            items:    { icon: '📦', label: 'All Products', title: '📦 All Products', active: 'bg-slate-900 border-slate-900 text-white' },
+            lowstock: { icon: '⚠️', label: 'Low / Out', title: '⚠️ Low & Out of Stock', active: 'bg-amber-500 border-amber-500 text-white' },
+            value:    { icon: '🏷️', label: 'Stock Value', title: '🏷️ Stock Value', active: 'bg-slate-900 border-slate-900 text-white' },
+            capital:  { icon: '💼', label: 'Capital', title: '💼 Capital Invested', active: 'bg-sky-600 border-sky-600 text-white' },
+            profit:   { icon: '📈', label: 'Profit', title: '📈 Potential Profit', active: 'bg-emerald-600 border-emerald-600 text-white' }
+        };
+
+        function openInsight(view) {
+            insightView = view;
+            insightCategory = '';
+            document.getElementById('insight-search').value = '';
+            renderInsight();
+            document.getElementById('insight-modal').classList.remove('hidden');
+        }
+
+        function closeInsight() {
+            document.getElementById('insight-modal').classList.add('hidden');
+        }
+
+        function setInsightView(view) {
+            insightView = view;
+            insightCategory = '';
+            renderInsight();
+            document.getElementById('insight-body').scrollTop = 0;
+        }
+
+        function setInsightCategory(cat) {
+            insightCategory = insightCategory === cat ? '' : cat;
+            insightView = 'items';
+            renderInsight();
+        }
+
+        // Tap a product in the details window: show it on the main screen
+        function goToItem(id, focusRestock = false) {
+            closeInsight();
+            selectItem(id, true);
+            document.getElementById('price-display-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (focusRestock) setTimeout(() => { const el = document.getElementById('quick-restock-input'); if (el) el.focus(); }, 350);
+        }
+
+        function categoryStats() {
+            const cats = CATEGORIES.filter(c => c !== 'All' && c !== 'Low / Out of Stock');
+            return cats.map(cat => {
+                const list = items.filter(i => i.category === cat);
+                const value = list.reduce((a, i) => a + itemValue(i), 0);
+                const capital = list.reduce((a, i) => a + itemCapital(i), 0);
+                return {
+                    cat, icon: CATEGORY_ICONS[cat] || '🛍️',
+                    products: list.length,
+                    units: list.reduce((a, i) => a + Math.max(0, Number(i.stock) || 0), 0),
+                    value, capital, profit: value - capital,
+                    margin: value > 0 ? ((value - capital) / value) * 100 : 0,
+                    low: list.filter(i => getStockStatus(i) === 'low').length,
+                    out: list.filter(i => getStockStatus(i) === 'out').length
+                };
+            }).filter(c => c.products > 0);
+        }
+
+        function insightTile(label, value, cls = 'text-slate-900', sub = '') {
+            return `<div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-3">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${label}</p>
+                <p class="text-lg font-black tabular-nums mt-0.5 ${cls}">${value}</p>
+                ${sub ? `<p class="text-[10px] font-semibold text-slate-400">${sub}</p>` : ''}
+            </div>`;
+        }
+
+        function bar(pct, color) {
+            const w = Math.max(0, Math.min(100, pct));
+            return `<div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-2 rounded-full ${color}" style="width:${w.toFixed(1)}%"></div></div>`;
+        }
+
+        // Category rows with a share bar (used by Stock Value, Capital and Profit)
+        function categoryBars(stats, key, color, fmt, extra) {
+            const total = stats.reduce((a, c) => a + Math.max(0, c[key]), 0) || 1;
+            return `<div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                ${stats.slice().sort((a, b) => b[key] - a[key]).map(c => `
+                    <button onclick="setInsightCategory('${c.cat}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-slate-800">${c.icon} ${escapeHtml(c.cat)} <span class="font-semibold text-slate-400">• ${c.products} item${c.products !== 1 ? 's' : ''}</span></span>
+                            <span class="font-black tabular-nums text-slate-900">${fmt(c[key])} <span class="font-bold text-slate-400">${((Math.max(0, c[key]) / total) * 100).toFixed(0)}%</span></span>
+                        </div>
+                        ${bar((Math.max(0, c[key]) / total) * 100, color)}
+                        ${extra ? `<p class="text-[10px] font-semibold text-slate-500">${extra(c)}</p>` : ''}
+                    </button>`).join('')}
+            </div>`;
+        }
+
+        function productRows(list, rightFn, subFn) {
+            if (!list.length) return '<p class="p-8 text-center text-sm text-slate-400">Nothing to show.</p>';
+            return `<div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                ${list.map((i, idx) => `
+                    <button onclick="goToItem('${i.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 flex items-center gap-3">
+                        <span class="w-6 text-xs font-black text-slate-300 tabular-nums shrink-0">${idx + 1}</span>
+                        <span class="text-lg shrink-0">${CATEGORY_ICONS[i.category] || '🛍️'}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-bold text-slate-900 truncate">${escapeHtml(i.name)}${i.variant ? ` <span class="font-medium text-slate-500">(${escapeHtml(i.variant)})</span>` : ''}</span>
+                            <span class="block text-[11px] font-semibold text-slate-500 truncate">${subFn(i)}</span>
+                        </span>
+                        <span class="shrink-0 text-right">${rightFn(i)}</span>
+                    </button>`).join('')}
+            </div>`;
+        }
+
+        function sectionTitle(t) {
+            return `<p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">${t}</p>`;
+        }
+
+        // Suggested restock: bring stock back up to about twice the alert level
+        function restockSuggestion(i) {
+            const th = Math.max(1, Number(i.lowStockThreshold) || 5);
+            const have = Math.max(0, Math.floor(Number(i.stock) || 0));
+            const qty = Math.max(th * 2 - have, 1);
+            return { qty, cost: qty * (Number(i.capitalPrice) || 0) };
+        }
+
+        function getRestockList() {
+            return items.filter(i => getStockStatus(i) !== 'in')
+                .map(i => ({ item: i, ...restockSuggestion(i) }))
+                .sort((a, b) => (getStockStatus(a.item) === 'out' ? 0 : 1) - (getStockStatus(b.item) === 'out' ? 0 : 1) ||
+                    (Number(a.item.stock) || 0) - (Number(b.item.stock) || 0));
+        }
+
+        function renderInsight() {
+            const tabs = document.getElementById('insight-tabs');
+            const body = document.getElementById('insight-body');
+            const actions = document.getElementById('insight-actions');
+            const search = document.getElementById('insight-search');
+            if (!body) return;
+            const meta = INSIGHT_TABS[insightView];
+            document.getElementById('insight-title').textContent = meta.title;
+            tabs.innerHTML = Object.entries(INSIGHT_TABS).map(([key, t]) => `
+                <button onclick="setInsightView('${key}')" class="h-8 px-3 rounded-lg text-xs font-bold border transition-colors ${insightView === key ? t.active : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'}">${t.icon} ${t.label}</button>`).join('');
+            search.classList.toggle('hidden', insightView !== 'items');
+            actions.innerHTML = '';
+
+            const stats = categoryStats();
+            const totalValue = items.reduce((a, i) => a + itemValue(i), 0);
+            const totalCapital = items.reduce((a, i) => a + itemCapital(i), 0);
+            const totalProfit = totalValue - totalCapital;
+            const totalUnits = items.reduce((a, i) => a + Math.max(0, Number(i.stock) || 0), 0);
+            const sub = document.getElementById('insight-subtitle');
+            let html = '';
+
+            if (insightView === 'items') {
+                const q = (search.value || '').trim().toLowerCase();
+                let list = items.filter(i => !insightCategory || i.category === insightCategory);
+                if (q) list = list.filter(i => `${i.name} ${i.variant} ${i.barcode} ${i.category}`.toLowerCase().includes(q));
+                list = list.slice().sort((a, b) => a.name.localeCompare(b.name) || a.variant.localeCompare(b.variant));
+                sub.textContent = `${items.length} products • ${Math.round(totalUnits).toLocaleString()} units in stock`;
+                actions.innerHTML = `<button onclick="closeInsight(); openAddEditModal()" class="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add Product</button>`;
+                html = `
+                    <div class="p-4 sm:p-5 space-y-4 bg-slate-50/60 border-b border-slate-100">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${insightTile('Products', items.length)}
+                            ${insightTile('Units in stock', Math.round(totalUnits).toLocaleString())}
+                            ${insightTile('Categories', stats.length)}
+                            ${insightTile('Sold by piece', items.filter(hasTingi).length, 'text-violet-700', 'tingi products')}
+                        </div>
+                        <div>
+                            ${sectionTitle('By category — tap to filter')}
+                            <div class="flex flex-wrap gap-1.5">
+                                ${stats.map(c => `<button onclick="setInsightCategory('${c.cat}')" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-colors ${insightCategory === c.cat ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                                    ${c.icon} ${escapeHtml(c.cat)} <span class="${insightCategory === c.cat ? 'text-white/70' : 'text-slate-400'}">${c.products}</span></button>`).join('')}
+                                ${insightCategory ? `<button onclick="setInsightCategory('${insightCategory}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-red-600">✕ Clear filter</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        ${sectionTitle(`${list.length} product${list.length !== 1 ? 's' : ''}${insightCategory ? ' in ' + escapeHtml(insightCategory) : ''} — tap one to open it`)}
+                        ${productRows(list,
+                            i => `<span class="block text-sm font-black text-emerald-700 tabular-nums">${formatPHP(i.price)}</span>${renderStockBadge(i)}`,
+                            i => `${escapeHtml(i.category)} • value ${formatPHP(itemValue(i))}${i.barcode ? ' • ' + escapeHtml(i.barcode) : ''}`)}
+                    </div>`;
+            }
+
+            else if (insightView === 'lowstock') {
+                const list = getRestockList();
+                const out = list.filter(r => getStockStatus(r.item) === 'out').length;
+                const cost = list.reduce((a, r) => a + r.cost, 0);
+                sub.textContent = `Products at or below their alert level, with a suggested shopping list`;
+                actions.innerHTML = list.length ? `
+                    <button onclick="closeInsight(); selectCategory('Low / Out of Stock')" class="h-8 px-3 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">Show in grid</button>
+                    <button onclick="printRestockList()" class="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🖨 Print list</button>` : '';
+                html = `
+                    <div class="p-4 sm:p-5 space-y-4 bg-slate-50/60 border-b border-slate-100">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${insightTile('Out of stock', out, 'text-red-600')}
+                            ${insightTile('Running low', list.length - out, 'text-amber-700')}
+                            ${insightTile('Est. restock cost', formatPHP(cost), 'text-sky-700', 'at your puhunan prices')}
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        ${list.length ? `${sectionTitle('Shopping list — suggested amount brings stock to about 2× the alert level')}
+                        <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                            ${list.map(r => {
+                                const i = r.item;
+                                const isOut = getStockStatus(i) === 'out';
+                                return `<div class="px-3.5 py-2.5 flex items-center gap-3">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isOut ? 'bg-red-500' : 'bg-amber-500'}"></span>
+                                    <button onclick="goToItem('${i.id}')" class="min-w-0 flex-1 text-left">
+                                        <span class="block text-sm font-bold text-slate-900 truncate">${escapeHtml(i.name)}${i.variant ? ` <span class="font-medium text-slate-500">(${escapeHtml(i.variant)})</span>` : ''}</span>
+                                        <span class="block text-[11px] font-semibold ${isOut ? 'text-red-600' : 'text-amber-700'}">${isOut ? 'Out of stock' : 'Only ' + escapeHtml(formatStock(i)) + ' left'} • alert at ${i.lowStockThreshold}</span>
+                                    </button>
+                                    <span class="text-right shrink-0">
+                                        <span class="block text-sm font-black text-slate-900 tabular-nums">Buy ${r.qty} ${escapeHtml(i.unit)}</span>
+                                        <span class="block text-[11px] font-semibold text-sky-700 tabular-nums">≈ ${formatPHP(r.cost)}</span>
+                                    </span>
+                                    <button onclick="goToItem('${i.id}', true)" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">Restock</button>
+                                </div>`;
+                            }).join('')}
+                        </div>` : '<p class="p-10 text-center text-sm text-slate-400">Everything is well stocked. 🎉</p>'}
+                    </div>`;
+            }
+
+            else if (insightView === 'value') {
+                const top = items.slice().sort((a, b) => itemValue(b) - itemValue(a)).filter(i => itemValue(i) > 0).slice(0, 10);
+                sub.textContent = 'What your current stock is worth at selling price';
+                html = `
+                    <div class="p-4 sm:p-5 space-y-4 bg-slate-50/60 border-b border-slate-100">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${insightTile('Stock value', formatPHP(totalValue))}
+                            ${insightTile('Units in stock', Math.round(totalUnits).toLocaleString())}
+                            ${insightTile('Avg. value / unit', formatPHP(totalUnits ? totalValue / totalUnits : 0))}
+                        </div>
+                        <div>
+                            ${sectionTitle('By category — tap to see its products')}
+                            ${categoryBars(stats, 'value', 'bg-slate-700', formatPHP, c => `${Math.round(c.units).toLocaleString()} units`)}
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        ${sectionTitle('Top 10 products by stock value')}
+                        ${productRows(top,
+                            i => `<span class="block text-sm font-black text-slate-900 tabular-nums">${formatPHP(itemValue(i))}</span>
+                                  <span class="block text-[10px] font-bold text-slate-400">${totalValue ? ((itemValue(i) / totalValue) * 100).toFixed(1) : 0}% of total</span>`,
+                            i => `${escapeHtml(formatStock(i))} × ${formatPHP(i.price)}`)}
+                    </div>`;
+            }
+
+            else if (insightView === 'capital') {
+                const top = items.slice().sort((a, b) => itemCapital(b) - itemCapital(a)).filter(i => itemCapital(i) > 0).slice(0, 10);
+                const noCapital = items.filter(i => !(Number(i.capitalPrice) > 0));
+                sub.textContent = 'How much money (puhunan) is sitting on your shelves';
+                html = `
+                    <div class="p-4 sm:p-5 space-y-4 bg-slate-50/60 border-b border-slate-100">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${insightTile('Capital invested', formatPHP(totalCapital), 'text-sky-700')}
+                            ${insightTile('Will return as sales', formatPHP(totalValue), 'text-slate-900', 'if everything sells')}
+                            ${insightTile('Avg. puhunan / unit', formatPHP(totalUnits ? totalCapital / totalUnits : 0), 'text-sky-700')}
+                        </div>
+                        ${noCapital.length ? `<div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                            ⚠️ <strong>${noCapital.length} product${noCapital.length !== 1 ? 's have' : ' has'} no puhunan price</strong>, so capital and profit are off for ${noCapital.length !== 1 ? 'them' : 'it'}:
+                            ${noCapital.slice(0, 6).map(i => `<button onclick="closeInsight(); openAddEditModal('${i.id}')" class="underline font-bold hover:text-amber-700">${escapeHtml(i.name)}</button>`).join(', ')}${noCapital.length > 6 ? '…' : ''}
+                        </div>` : ''}
+                        <div>
+                            ${sectionTitle('By category — tap to see its products')}
+                            ${categoryBars(stats, 'capital', 'bg-sky-500', formatPHP, c => `returns ${formatPHP(c.value)} when sold`)}
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        ${sectionTitle('Top 10 products by capital tied up')}
+                        ${productRows(top,
+                            i => `<span class="block text-sm font-black text-sky-700 tabular-nums">${formatPHP(itemCapital(i))}</span>
+                                  <span class="block text-[10px] font-bold text-slate-400">${totalCapital ? ((itemCapital(i) / totalCapital) * 100).toFixed(1) : 0}% of capital</span>`,
+                            i => `${escapeHtml(formatStock(i))} × ${formatPHP(i.capitalPrice)} puhunan`)}
+                    </div>`;
+            }
+
+            else if (insightView === 'profit') {
+                const margin = totalValue > 0 ? (totalProfit / totalValue) * 100 : 0;
+                const top = items.slice().sort((a, b) => itemProfit(b) - itemProfit(a)).filter(i => itemProfit(i) > 0).slice(0, 10);
+                const thin = items.filter(i => Number(i.price) > 0 && itemMargin(i) < 12).sort((a, b) => itemMargin(a) - itemMargin(b));
+                const marginBadge = i => {
+                    const m = itemMargin(i);
+                    const cls = m < 0 ? 'bg-red-100 text-red-700' : m < 12 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
+                    return `<span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${cls}">${m.toFixed(1)}%</span>`;
+                };
+                sub.textContent = 'Profit you will make if all current stock sells at your prices';
+                html = `
+                    <div class="p-4 sm:p-5 space-y-4 bg-slate-50/60 border-b border-slate-100">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${insightTile('Potential profit', formatPHP(totalProfit), 'text-emerald-700')}
+                            ${insightTile('Overall margin', margin.toFixed(1) + '%', 'text-emerald-700')}
+                            ${insightTile('Profit / unit (avg.)', formatPHP(totalUnits ? totalProfit / totalUnits : 0), 'text-emerald-700')}
+                        </div>
+                        <div>
+                            ${sectionTitle('By category — tap to see its products')}
+                            ${categoryBars(stats, 'profit', 'bg-emerald-500', formatPHP, c => `${c.margin.toFixed(1)}% margin`)}
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <div>
+                            ${sectionTitle('Top 10 money-makers in your current stock')}
+                            ${productRows(top,
+                                i => `<span class="block text-sm font-black text-emerald-700 tabular-nums">${formatPHP(itemProfit(i))}</span>${marginBadge(i)}`,
+                                i => `${formatPHP((Number(i.price) || 0) - (Number(i.capitalPrice) || 0))} profit × ${escapeHtml(formatStock(i))}`)}
+                        </div>
+                        ${thin.length ? `<div>
+                            ${sectionTitle('Thin or negative margins (below 12%) — consider raising the price')}
+                            ${productRows(thin,
+                                i => `${marginBadge(i)}<span class="block text-[10px] font-bold text-slate-400 tabular-nums">${formatPHP((Number(i.price) || 0) - (Number(i.capitalPrice) || 0))} / unit</span>`,
+                                i => `Sells ${formatPHP(i.price)} • puhunan ${formatPHP(i.capitalPrice)}`)}
+                        </div>` : ''}
+                    </div>`;
+            }
+
+            body.innerHTML = html;
+        }
+
+        function printRestockList() {
+            const list = getRestockList();
+            const money = n => Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const rule = '<div class="border-t border-dashed border-slate-400 my-2"></div>';
+            const total = list.reduce((a, r) => a + r.cost, 0);
+            document.getElementById('receipt-print').innerHTML = `
+                <div class="text-center space-y-0.5">
+                    <p class="text-sm font-black tracking-wide">${escapeHtml(STORE_NAME)}</p>
+                    <p class="font-bold">RESTOCK SHOPPING LIST</p>
+                    <p>${formatDateTime(new Date().toISOString())}</p>
+                </div>
+                ${rule}
+                ${list.map(r => `<div class="mb-1.5">
+                    <p class="font-bold">[ ] ${escapeHtml(r.item.name)}${r.item.variant ? ' (' + escapeHtml(r.item.variant) + ')' : ''}</p>
+                    <div class="flex justify-between gap-2"><span>&nbsp;&nbsp;&nbsp;&nbsp;Buy ${r.qty} ${escapeHtml(r.item.unit)} (have ${escapeHtml(formatStock(r.item))})</span><span class="tabular-nums">${money(r.cost)}</span></div>
+                </div>`).join('')}
+                ${rule}
+                <div class="flex justify-between font-black text-sm"><span>EST. TOTAL</span><span class="tabular-nums">₱${money(total)}</span></div>
+                <p class="text-[10px] text-slate-500 text-center mt-2">Estimate uses your puhunan prices.</p>`;
+            document.getElementById('receipt-modal-title').textContent = 'Restock List';
+            document.getElementById('receipt-close-btn').textContent = 'Close';
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
