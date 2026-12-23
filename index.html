@@ -573,7 +573,7 @@
                 <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                     <div class="pr-3">
                         <p class="text-sm font-bold text-slate-900">Auto-Sync in Background</p>
-                        <p class="text-xs text-slate-500">Automatically load on startup &amp; push stock/price edits to Google Sheets.</p>
+                        <p class="text-xs text-slate-500">Loads changes from the Sheet every minute (and when you return to the app) and uploads your sales and edits right away.</p>
                     </div>
                     <input
                         type="checkbox"
@@ -786,7 +786,8 @@
                     <button onclick="shiftSalesDate(1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold text-slate-600" title="Next day">&rsaquo;</button>
                     <button onclick="setSalesDateToday()" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600">Today</button>
                 </div>
-                <button onclick="exportSalesCSV()" class="ml-auto h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">⬇ Export CSV</button>
+                <button onclick="refreshFromSheet(true)" class="ml-auto h-8 px-3 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors" title="Load the latest data from Google Sheets">↻ Refresh</button>
+                <button onclick="exportSalesCSV()" class="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">⬇ Export CSV</button>
             </div>
             <div class="px-4 pt-3 shrink-0"><div id="sales-sync-note"></div></div>
             <div id="sales-body" class="flex-1 overflow-y-auto">
@@ -955,6 +956,7 @@
             // On load: pull inventory + sales from the Sheet. If this device has unsynced
             // changes, they are kept and pushed right after.
             if (sheetsConfig.url && sheetsConfig.autoSync && validateSheetsUrl(sheetsConfig.url).valid) {
+                lastPullAt = Date.now();
                 pullFromGoogleSheets(false);
             }
         }
@@ -4379,6 +4381,44 @@ function createRes(data, cb) {
             }
             if (needsPush) setTimeout(() => maybeAutoPush(), 50);
         }
+
+        /* =========================================================
+        20. AUTO-REFRESH FROM GOOGLE SHEETS
+        Edits and deletions made directly in the Sheet show up without reopening the app.
+        ========================================================= */
+        let lastPullAt = 0;
+        const AUTO_REFRESH_MS = 60 * 1000;
+
+        function isBusyForRefresh() {
+            // Don't refresh while the person is in the middle of something
+            const busyModals = ['checkout-modal', 'item-modal', 'confirm-modal'];
+            if (busyModals.some(id => !document.getElementById(id).classList.contains('hidden'))) return true;
+            const el = document.activeElement;
+            if (el && el.id !== 'search-input' && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+            return false;
+        }
+
+        async function refreshFromSheet(manual = false) {
+            if (!syncEnabled()) {
+                if (manual) showToast('Connect Google Sheets in Sync first.', 'warning');
+                return;
+            }
+            if (!manual && (!sheetsConfig.autoSync || document.hidden || isSyncing || isBusyForRefresh())) return;
+            // Send this device's unsent changes first, then load the Sheet
+            if (hasPendingChanges() || sheetsConfig.pendingPush) await pushToGoogleSheets(false);
+            await pullFromGoogleSheets(manual);
+            lastPullAt = Date.now();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && Date.now() - lastPullAt > 15000) refreshFromSheet(false);
+        });
+        window.addEventListener('focus', () => {
+            if (Date.now() - lastPullAt > 15000) refreshFromSheet(false);
+        });
+        setInterval(() => {
+            if (Date.now() - lastPullAt >= AUTO_REFRESH_MS) refreshFromSheet(false);
+        }, 15000);
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
