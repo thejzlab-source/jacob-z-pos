@@ -917,7 +917,7 @@
         let selectedCategory = 'All';
         let activeItemId = null;
         let sheetsConfig = {
-            url: 'https://script.google.com/macros/s/AKfycbxTzjBj72l47kzye1ZPK002bwKqlyCsXLebc0CcrUcAvoR9xHEW-Gwa220AACcm1O9bfw/exec',
+            url: 'https://script.google.com/macros/s/AKfycbz2sBFLdpR891FPcZ-idYGyfyPAnnthCLjk6qWERfKbmenITcIHA1CqeY9DL687ybfo-A/exec',
             autoSync: true,
             lastSync: null
         };
@@ -1006,7 +1006,8 @@
                 piecesPerUnit: Math.max(1, parseInt(item.piecesPerUnit, 10) || 1),
                 piecePrice: Number(item.piecePrice) || 0,
                 pieceUnit: String(item.pieceUnit || ''),
-                updatedAt: Number(item.updatedAt) || 0
+                updatedAt: Number(item.updatedAt) || 0,
+                synced: Boolean(item.synced)
             };
         }
 
@@ -1104,11 +1105,31 @@
                 deleted: Array.isArray(q.deleted) ? q.deleted : []
             };
             shifts = safeParse(STORAGE_KEYS.SHIFTS, []) || [];
+            markPreviouslySynced();
             deviceId = localStorage.getItem(STORAGE_KEYS.DEVICE) || '';
             if (!deviceId) {
                 deviceId = 'D' + Math.random().toString(36).slice(2, 6).toUpperCase();
                 try { localStorage.setItem(STORAGE_KEYS.DEVICE, deviceId); } catch (e) {}
             }
+        }
+
+        // One-time upgrade: records from before the last successful sync were already in the Sheet,
+        // so if they are no longer there they were deleted on purpose.
+        function markPreviouslySynced() {
+            if (sheetsConfig.syncFlagsV5) return;
+            const last = sheetsConfig.lastSync ? new Date(sheetsConfig.lastSync).getTime() : 0;
+            if (last) {
+                sales.forEach(x => { if (new Date(x.timestamp).getTime() <= last) x.synced = true; });
+                shifts.forEach(x => { if ((Number(x.updatedAt) || 0) <= last) x.synced = true; });
+                items.forEach(x => { if (syncQueue.dirty[x.id] === undefined) x.synced = true; });
+                try {
+                    localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(sales));
+                    localStorage.setItem(STORAGE_KEYS.SHIFTS, JSON.stringify(shifts));
+                    localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(items));
+                } catch (e) {}
+            }
+            sheetsConfig.syncFlagsV5 = true;
+            try { localStorage.setItem(STORAGE_KEYS.SHEETS_CONFIG, JSON.stringify(sheetsConfig)); } catch (e) {}
         }
 
         function saveItems(triggerCloudSync = true) {
@@ -2045,7 +2066,7 @@
         13. GOOGLE SHEETS CLOUD SYNC (FETCH + JSONP / NO-CORS FALLBACK)
         ========================================================= */
         const APPS_SCRIPT_TEMPLATE = `// =====================================================================
-// Jacob Z POS — Google Sheets backend (version 4)
+// Jacob Z POS — Google Sheets backend (version 5)
 // Tabs: Inventory (products), Sales, StockLog (every stock change), Drawer (cash counts)
 // =====================================================================
 
@@ -2053,7 +2074,7 @@
 // Enter the same PIN in the app under Sync. Leave it empty ('') to turn the PIN off.
 const STORE_PIN = '';
 
-const SCRIPT_VERSION = 4;
+const SCRIPT_VERSION = 5;
 const SHEET_NAME = 'Inventory';
 const SALES_SHEET = 'Sales';
 const LOG_SHEET = 'StockLog';
@@ -2082,6 +2103,14 @@ function checkPin(pin) {
   if (!STORE_PIN) return true;
   return String(pin || '') === String(STORE_PIN);
 }
+
+function tabExists(name) {
+  return Boolean(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name));
+}
+
+// Rows you delete by hand in the Sheet stay deleted: the app marks records the Sheet already had
+// ("synced"). If a synced record is no longer in the Sheet, it was deleted on purpose and is not re-added.
+// Exception: if a whole tab is missing or empty (e.g. it was deleted to fix a problem), everything is restored.
 
 function getTab(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -2278,7 +2307,7 @@ function saleKey(s) {
   return (Number(s.receiptNo) || 0) + '|' + Math.round(new Date(s.timestamp).getTime() / 1000);
 }
 
-function mergeSales(existing, incoming) {
+function mergeSales(existing, incoming, freshTab) {
   const map = {};
   const incomingKeys = {};
   incoming.forEach(function (s) { if (s) incomingKeys[saleKey(s)] = true; });
@@ -2287,7 +2316,9 @@ function mergeSales(existing, incoming) {
     map[s.id] = s;
   });
   incoming.forEach(function (s) {
-    if (s && s.id) map[s.id] = mergeSale(map[s.id], s);
+    if (!s || !s.id) return;
+    if (!map[s.id] && s.synced && !freshTab) return; // deleted in the Sheet on purpose
+    map[s.id] = mergeSale(map[s.id], s);
   });
   return Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) {
     return String(x.timestamp).localeCompare(String(y.timestamp));
@@ -2354,12 +2385,13 @@ function readShifts() {
   });
 }
 
-function mergeShifts(existing, incoming) {
+function mergeShifts(existing, incoming, freshTab) {
   const map = {};
   existing.forEach(function (s) { map[s.id] = s; });
   incoming.forEach(function (s) {
     if (!s || !s.id) return;
     const cur = map[s.id];
+    if (!cur && s.synced && !freshTab) return; // deleted in the Sheet on purpose
     // A closed count always wins over an open one; otherwise the newest edit wins
     if (!cur || (s.status === 'closed' && cur.status !== 'closed') ||
         (s.status === cur.status && (Number(s.updatedAt) || 0) > (Number(cur.updatedAt) || 0))) {
@@ -2420,7 +2452,9 @@ function doPost(e) {
     }
 
     // 1) Products: details from the newest edit; stock is only changed by stock moves
+    const inventoryFresh = !tabExists(SHEET_NAME);
     const current = readItems();
+    const inventoryEmpty = inventoryFresh || current.length === 0;
     const map = {};
     const order = [];
     current.forEach(function (i) { map[i.id] = i; order.push(i.id); });
@@ -2448,6 +2482,8 @@ function doPost(e) {
           map[it.id] = it;
           map[it.id].stock = roundStock(keepStock, it.piecesPerUnit);
         }
+      } else if (raw.synced && !inventoryEmpty) {
+        // The app already saved this product here before, so it was deleted in the Sheet on purpose
       } else if (!(tomb[it.id] && it.updatedAt <= tomb[it.id])) {
         // New product (or first sync): take the device's stock as the starting count
         map[it.id] = it;
@@ -2491,12 +2527,14 @@ function doPost(e) {
     // 3) Sales and drawer counts: merged, never overwritten by one device
     let sales = null;
     if (Array.isArray(payload.sales)) {
-      sales = mergeSales(readSales(), payload.sales);
+      const salesFresh = !tabExists(SALES_SHEET);
+      sales = mergeSales(readSales(), payload.sales, salesFresh);
       writeSales(sales);
     }
     let shifts = null;
     if (Array.isArray(payload.shifts)) {
-      shifts = mergeShifts(readShifts(), payload.shifts);
+      const drawerFresh = !tabExists(DRAWER_SHEET);
+      shifts = mergeShifts(readShifts(), payload.shifts, drawerFresh);
       writeShifts(shifts);
     }
 
@@ -2587,6 +2625,7 @@ function createRes(data, cb) {
                 sheetsConfig.pinRequired = undefined;
                 syncQueue = { moves: [], dirty: {}, deleted: [] };
                 saveSyncQueue();
+                clearSyncedFlags();
             }
             const pin = (document.getElementById('sheets-pin-input').value || '').trim();
             if (pin !== (sheetsConfig.pin || '')) sheetsConfig.pinRejected = false;
@@ -2603,6 +2642,15 @@ function createRes(data, cb) {
             updateSyncStatusUI(validateSheetsUrl(url).valid ? 'ready' : 'offline');
             updateSalesSyncNotice();
             updatePinStatus();
+        }
+
+        function clearSyncedFlags() {
+            items.forEach(x => { x.synced = false; });
+            sales.forEach(x => { x.synced = false; });
+            shifts.forEach(x => { x.synced = false; });
+            saveItems(false);
+            saveSales(false);
+            saveShifts(false);
         }
 
         function updatePinStatus() {
@@ -2629,6 +2677,9 @@ function createRes(data, cb) {
             localStorage.removeItem(STORAGE_KEYS.SHEETS_CONFIG);
             syncQueue = { moves: [], dirty: {}, deleted: [] };
             saveSyncQueue();
+            clearSyncedFlags();
+            sheetsConfig.syncFlagsV5 = true;
+            persistSheetsConfig();
             document.getElementById('sheets-url-input').value = '';
             document.getElementById('sheets-error-box').classList.add('hidden');
             updateUrlValidationUI();
@@ -2785,12 +2836,18 @@ function createRes(data, cb) {
                     else delete syncQueue.dirty[r.id]; // the Sheet already has this edit (or a newer one)
                 }
                 base.stock = roundStock(r.stock + (pending[r.id] || 0), ppuOf(base));
+                base.synced = true;
                 out.push(base);
             });
 
             syncQueue.deleted = syncQueue.deleted.filter(id => remoteIds.has(id));
-            // Products created on this device that the Sheet doesn't have yet
-            const fresh = items.filter(l => !remoteIds.has(l.id) && syncQueue.dirty[l.id] !== undefined);
+            // Products created on this device that the Sheet doesn't have yet.
+            // (A product the Sheet already had but no longer has was deleted in the Sheet — drop it here too.)
+            const fresh = items.filter(l => !remoteIds.has(l.id) && !l.synced && syncQueue.dirty[l.id] !== undefined);
+            items.filter(l => !remoteIds.has(l.id) && l.synced).forEach(l => {
+                delete syncQueue.dirty[l.id];
+                syncQueue.moves = syncQueue.moves.filter(m => m.itemId !== l.id);
+            });
             items = [...fresh, ...out];
             if (!findItem(activeItemId)) activeItemId = items[0] ? items[0].id : null;
             cart = cart.filter(l => findItem(l.id));
@@ -2940,7 +2997,7 @@ function createRes(data, cb) {
                         });
                         syncQueue.deleted = syncQueue.deleted.filter(id => !sent.deleted.includes(id));
                         saveSyncQueue();
-                        if (Array.isArray(data.items)) {
+                        if (Array.isArray(data.items) && data.items.length > 0) {
                             applyRemoteItems(data.items);
                             saveItems(false);
                         }
@@ -3039,7 +3096,7 @@ function createRes(data, cb) {
         function mergeRemoteSales(remoteList) {
             const saleKey = s => (Number(s.receiptNo) || 0) + '|' + Math.round(new Date(s.timestamp).getTime() / 1000);
             const map = new Map(sales.map(s => [s.id, s]));
-            const localKeys = new Set(sales.map(saleKey));
+            const localKeyToId = new Map(sales.map(s => [saleKey(s), s.id]));
             const remoteIds = new Set();
             let changed = false;
             let needsPush = false;
@@ -3047,15 +3104,24 @@ function createRes(data, cb) {
             remoteList.forEach(raw => {
                 const r = normalizeSale(raw);
                 if (!r.id || !r.timestamp || !r.lines.length) return;
-                if (r.id.startsWith('legacy_') && localKeys.has(saleKey(r))) return; // already have it
+                if (r.id.startsWith('legacy_') && localKeyToId.has(saleKey(r))) { // already have it
+                    remoteIds.add(localKeyToId.get(saleKey(r)));
+                    return;
+                }
                 remoteIds.add(r.id);
                 const local = map.get(r.id);
-                const merged = mergeSaleRecords(r, local);
-                if (!local || merged.status !== local.status || merged.paid !== local.paid) changed = true;
+                const merged = { ...mergeSaleRecords(r, local), synced: true };
+                if (!local || !local.synced || merged.status !== local.status || merged.paid !== local.paid) changed = true;
                 if (merged.status !== r.status || merged.paid !== r.paid) needsPush = true;
                 map.set(r.id, merged);
             });
-            if (sales.some(s => !remoteIds.has(s.id))) needsPush = true;
+            // Sales the Sheet already had but no longer has were deleted in the Sheet: remove them here too.
+            // Sales not uploaded yet (not synced) are kept and pushed.
+            sales.forEach(s => {
+                if (remoteIds.has(s.id)) return;
+                if (s.synced) { map.delete(s.id); changed = true; }
+                else needsPush = true;
+            });
 
             if (changed) {
                 sales = [...map.values()].sort((x, y) => String(y.timestamp).localeCompare(String(x.timestamp)));
@@ -4288,13 +4354,20 @@ function createRes(data, cb) {
                 const remoteWins = !l || (r.status === 'closed' && l.status !== 'closed') ||
                     (r.status === l.status && (Number(r.updatedAt) || 0) > (Number(l.updatedAt) || 0));
                 if (remoteWins) {
-                    map.set(r.id, { ...r, movements: Array.isArray(r.movements) ? r.movements : [] });
+                    map.set(r.id, { ...r, movements: Array.isArray(r.movements) ? r.movements : [], synced: true });
                     changed = true;
-                } else if (l && ((Number(l.updatedAt) || 0) > (Number(r.updatedAt) || 0) || (l.status === 'closed' && r.status !== 'closed'))) {
-                    needsPush = true;
+                } else {
+                    if (l && !l.synced) { l.synced = true; changed = true; }
+                    if (l && ((Number(l.updatedAt) || 0) > (Number(r.updatedAt) || 0) || (l.status === 'closed' && r.status !== 'closed'))) {
+                        needsPush = true;
+                    }
                 }
             });
-            if (shifts.some(sh => !remoteIds.has(sh.id))) needsPush = true;
+            shifts.forEach(sh => {
+                if (remoteIds.has(sh.id)) return;
+                if (sh.synced) { map.delete(sh.id); changed = true; }   // deleted in the Sheet
+                else needsPush = true;
+            });
             if (changed) {
                 shifts = [...map.values()].sort((a, b) => String(b.openedAt).localeCompare(String(a.openedAt)));
                 // Only one drawer can be open: keep the newest open one
